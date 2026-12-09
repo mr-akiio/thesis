@@ -1,9 +1,6 @@
 \chapter{Results}
 \label{ch:results}
 
-{The dataset overview, RQ1 and the country analysis are filled in. RQ2 is still
-empty.}
-
 \section{Dataset overview}
 \label{sec:results-overview}
 
@@ -304,39 +301,7 @@ names can also come from another API-compatible library.
   \end{tabular}
 \end{table}
 
-\section{RQ2: Gap between upstream releases and certification}
-\label{sec:results-rq2}
-
-{Report the distribution of the lag from Equation~\ref{eq:lag} and the release
-distance, separately for initial certificates, maintenance or re-validation events,
-and FIPS provider certificates.}
-
-\begin{table}[htbp]
-  \centering
-  \caption{Certification lag in days, by scheme and event type}
-  \label{tab:lag}
-  \begin{tabular}{lrrrr}
-    \toprule
-    Group & $n$ & Median & Q1 & Q3 \\
-    \midrule
-    CC, initial certificate & -- & -- & -- & -- \\
-    CC, maintenance & -- & -- & -- & -- \\
-    FIPS~140-2, initial validation & -- & -- & -- & -- \\
-    FIPS~140-3, initial validation & -- & -- & -- & -- \\
-    FIPS, re-validation & -- & -- & -- & -- \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\begin{figure}[htbp]
-  \centering
-  \fbox{\parbox[c][4cm][c]{0.8\textwidth}{\centering Placeholder: timeline of
-    upstream OpenSSL releases against the certificates that use them.}}
-  \caption{Upstream releases and dependent certificates (placeholder)}
-  \label{fig:timeline}
-\end{figure}
-
-\section{Cryptographic algorithms by country}
+\section{RQ2: Cryptographic algorithms by country}
 \label{sec:results-country}
 
 This section groups the cryptographic algorithms that certificates mention by

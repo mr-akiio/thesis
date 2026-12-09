@@ -6,8 +6,7 @@ extracted from certification data and how the research questions are answered.
 The analysis builds on the keywords that sec-certs already extracts from the
 certification documents, and adds three searches of its own over the document
 texts: for OpenSSL-family libraries that sec-certs does not recognize, for
-OpenSSL API names, and for algorithms in context. Section~\ref{sec:planned}
-describes the parts of the method that are planned but not yet implemented.
+OpenSSL API names, and for algorithms in context.
 
 \section{Data source and scope}
 \label{sec:data}
@@ -42,9 +41,12 @@ For each certificate, the analysis uses the manufacturer or vendor, the product
 name, the issue date, the certified security claims (the EAL for CC, and the
 standard, security level and module type for FIPS~140), and the text of the
 associated documents. For CC these are the certification report and the Security
-Target, and for FIPS~140 the Security Policy. The OpenSSL API search
-(Section~\ref{sec:api-method}) also reads the CC certificate document. Maintenance
-reports are not analyzed yet.
+Target, and for FIPS~140 the Security Policy. For the library counts, CC also
+uses the keywords that sec-certs extracts from the maintenance updates of each
+certificate, that is, from their maintenance reports and updated Security
+Targets. The texts of these documents are not part of the downloaded snapshot,
+so the text searches below cover only the original documents. The OpenSSL API
+search (Section~\ref{sec:api-method}) also reads the CC certificate document.
 
 Two normalization steps precede the analysis. Certificates whose manufacturer or
 vendor name is obfuscated as an e-mail address in the dataset are excluded. CC
@@ -65,13 +67,15 @@ names. Of the OpenSSL family, it recognizes OpenSSL, BoringSSL and LibreSSL.
 Outside the family, it recognizes NSS, libgcrypt, GnuTLS, wolfSSL, mbedTLS,
 BouncyCastle, Crypto++, Nettle, MatrixSSL, several smart card libraries and a
 generic library name. A CC certificate counts as mentioning a library when the
-library is matched in its certification report or its Security Target, and a
-FIPS~140 certificate when it is matched in its Security Policy. For OpenSSL the
+library is matched in its certification report, its Security Target or one of
+its maintenance updates, and a FIPS~140 certificate when it is matched in its
+Security Policy. For OpenSSL the
 stored match is almost always the bare name, so the keywords do not carry a
 version.
 
 \paragraph{Text search for further forks.} AWS-LC and quictls are not covered by
-the keywords, so the toolkit matches them directly in the same documents, using
+the keywords, so the toolkit matches them directly in the certification reports,
+Security Targets and Security Policies, using
 the patterns in Listing~\ref{lst:patterns}. PDF text extraction can insert spaces
 and hyphens into names, for example \texttt{AWS -LC}, so the patterns tolerate
 them. Every match was checked by reading its context.
@@ -136,7 +140,10 @@ certificates that mention the algorithm at least once, with the report and the
 Security Target counted together for CC. Countries with fewer than 50
 certificates are not shown. In comparisons restricted to one product category or
 one issue period, the threshold is 30 certificates in that subset. A certificate
-counts as OpenSSL-based when OpenSSL appears among its sec-certs library keywords.
+counts as OpenSSL-based when OpenSSL appears among the sec-certs library keywords
+of its report or Security Target. Maintenance updates are not used here, because
+the algorithm keywords also come only from the original documents, so the CC
+count differs slightly from Section~\ref{sec:results-rq1}.
 
 \section{Metrics}
 \label{sec:metrics}
@@ -147,54 +154,19 @@ issue year, product category and EAL for CC, by module type, standard and securi
 level for FIPS~140, and by vendor. The method does not separate dependencies
 from incidental mentions, so prevalence counts every mention.
 
-\paragraph{Certification lag (RQ2).} The lag is defined over certificates with a
-known library version.
+\paragraph{Algorithms by country (RQ2).} For each country, the analysis reports
+the share of its certificates that mention each algorithm, also within single
+product categories and issue periods to separate the country from its product
+mix and era. The role of OpenSSL is measured in two ways: as the difference
+between the share of OpenSSL-based and other certificates that mention an
+algorithm, and, for each national cipher, as the share of the certificates
+mentioning it that are OpenSSL-based, compared with the share among all
+certificates in the same scope.
 
-\begin{definition}[Certification lag]
-  Let $c$ be a certificate whose product depends on library version $v$, let
-  $d_{\mathrm{cert}}(c)$ be the date of the certification event, and let
-  $d_{\mathrm{rel}}(v)$ be the upstream release date of $v$. The
-  \emph{certification lag} of $c$ is
-  \begin{equation}
-    L(c) = d_{\mathrm{cert}}(c) - d_{\mathrm{rel}}(v).
-    \label{eq:lag}
-  \end{equation}
-\end{definition}
-
-The certification event is the initial certificate or a maintenance or
-re-validation event, which are analyzed separately. Because calendar time does
-not capture how far a product has fallen behind, the lag is complemented by the
-\emph{release distance}, the number of upstream releases on the same branch
-between $v$ and the newest release available at $d_{\mathrm{cert}}(c)$. As
-Section~\ref{sec:libraries} shows, a validated provider version can differ from
-the version of the library that loads it, so FIPS provider certificates are
-reported separately. The sec-certs keywords carry no OpenSSL version, so the lag
-requires the version extraction described in Section~\ref{sec:planned}.
-
-Vendors and distributions often ship a patched build whose version string, such
-as \texttt{1.0.2k-fips}, names an upstream release but may include backported
-fixes. The lag is computed from the upstream release that the string names, and
-versions with a vendor or distribution suffix are flagged as patched. The lag is
-reported both with and without them. The lag is computed for OpenSSL only. The
-forks are covered by the prevalence analysis, because BoringSSL has no versioned
-releases and AWS-LC and LibreSSL appear in too few certificates to summarize.
-
-\paragraph{Business and supply-chain indicators (RQ1, RQ2).} These comprise library
+\paragraph{Business and supply-chain indicators (RQ1).} These comprise library
 adoption by vendor over time, the concentration of certificates on a few vendors,
 the co-occurrence of libraries in one certificate, and, for FIPS, the state of the
 transition from FIPS~140-2 to 140-3.
-
-\section{Planned extension: version extraction}
-\label{sec:planned}
-
-The following part of the method is designed but not yet implemented. The
-results in Chapter~\ref{ch:results} do not depend on it.
-
-To compute the lag of Equation~\ref{eq:lag}, the
-library version is to be extracted from the text next to each mention. The
-patterns must handle the version strings used across OpenSSL's naming schemes,
-such as \texttt{0.9.8zh}, \texttt{1.0.2k} and \texttt{3.0.8}, and qualifiers such
-as \enquote{FIPS Object Module} or \enquote{FIPS Provider}.
 
 \section{Analysis and visualization}
 \label{sec:tooling}

@@ -35,8 +35,8 @@ Three properties of the scheme are relevant to this thesis:
     much to reveal, and the public version of an ST may be sanitized.
   \item \textbf{Certificates change over time.} A certified product can be
     updated through assurance continuity, which produces maintenance
-    reports. These documents are a potential source of evidence on library
-    upgrades.
+    reports. A maintenance report can name libraries that the original
+    documents do not, so this thesis includes them in the library counts.
 \end{itemize}
 
 
@@ -52,8 +52,8 @@ Policy for each module. In contrast to CC, the object of a FIPS validation
 is the cryptographic module itself, so a library can appear either as the
 validated module or as a component inside a larger one.
 
-The standard is in the middle of a generational change that directly affects
-lifecycle analysis. FIPS~140-3 was approved in March~2019 and took effect in
+The standard is in the middle of a generational change that affects this
+thesis. FIPS~140-3 was approved in March~2019 and took effect in
 September of that year. CMVP began accepting FIPS~140-3 submissions in
 September~2020 and stopped accepting FIPS~140-2 submissions for new
 certificates in April~2022. In September~2026, the FIPS~140-2 validations were
@@ -73,8 +73,7 @@ OpenSSL is an open-source implementation of the TLS protocol and a
 general-purpose cryptographic library. Its current release policy provides a
 new release every six months, and from version~3.5, a long-term support
 release every two years with at least five years of
-support~\cite{opensslReleaseStrategy}. This release schedule is the upstream reference
-against which certification lag is measured in Chapter~\ref{ch:method}.
+support~\cite{opensslReleaseStrategy}.
 
 OpenSSL has its own relationship with FIPS~140. Historically, FIPS support was
 delivered through the separate OpenSSL FIPS Object Module, while the 3.x series
@@ -118,9 +117,9 @@ are not treated as forks. Table~\ref{tab:libraries} lists the libraries within t
   \end{tabular}
 \end{table}
 
-The list is deliberately open. Identifying further forks, as well as
-vendor-branded wrappers, is part of the first project phase
-(Section~\ref{sec:heuristics}).
+The list is deliberately open. Section~\ref{sec:heuristics} describes how
+libraries that sec-certs does not recognize are searched for, while
+identifying vendor-branded wrappers is left for future work.
 
 \section{The sec-certs project}
 \label{sec:seccerts}

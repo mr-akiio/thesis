@@ -20,7 +20,7 @@ many services were exposed and how quickly they were
 patched~\cite{durumeric2014heartbleed}. In the same year, LibreSSL was
 forked from OpenSSL~\cite{libressl} and Google announced
 BoringSSL~\cite{langley2014boringssl}. Today, the library that a product
-calls ``OpenSSL'' may be one of several related code bases.
+calls \enquote{OpenSSL} may be one of several related code bases.
 
 \section*{Problem statement}
 
@@ -32,22 +32,23 @@ thousands of these documents accessible and machine-readable, but tracing
 the lineage of one specific library across Security Targets, certification
 reports, and maintenance reports still requires a targeted analytical
 pipeline. As a result, it is difficult to establish how far OpenSSL and
-its forks have spread through certified products, or how far certified
-products trail the upstream releases they depend on.
+its forks have spread through certified products, or whether the
+cryptography of certified products, and the part OpenSSL plays in it,
+differs between the countries that certify them.
 
 \section*{Goals and research questions}
 
-This thesis investigates the footprint, usage patterns, and lifecycle of
-OpenSSL and its forks in the certified products indexed by sec-certs.org,
-and implements an extensible, reproducible framework for analyzing and
-visualizing these dependencies. It addresses two research questions:
+This thesis investigates the footprint and usage patterns of OpenSSL and
+its forks in the certified products indexed by sec-certs.org, and implements
+a reproducible toolkit for analyzing them. It addresses two research
+questions:
 
 \begin{description}
   \item[RQ1] How widely are OpenSSL and its clones and forks represented
-    across Common Criteria and FIPS~140 certifications indexed by
-    sec-certs.org?
-  \item[RQ2] What is the gap between upstream OpenSSL releases and the
-    validation or re-validation of dependent certified products?
+    across CC and FIPS~140 certifications indexed by sec-certs.org?
+  \item[RQ2] How do the cryptographic algorithms mentioned in certified
+    products differ between countries, and what role does OpenSSL play in
+    these differences?
 \end{description}
 
 The thesis is an empirical study of public certification data. Manual
@@ -60,11 +61,13 @@ frameworks other than CC and FIPS~140.
 The thesis makes two contributions:
 
 \begin{itemize}
-  \item an empirical analysis of vendor adoption trends, re-certification
-    patterns, and compliance lag in open-source cryptography; and
-  \item an open toolkit of Jupyter notebooks and processing scripts that
-    extends sec-certs and supports ongoing monitoring and reproducible
-    analysis.
+  \item an empirical analysis of how widely OpenSSL and its forks are
+    mentioned in CC and FIPS~140 certificates, by year, product category,
+    assurance level and vendor, and of how the cryptographic algorithms of
+    certified products differ by country; and
+  \item an open toolkit of Jupyter notebooks and helper modules that
+    analyzes the sec-certs data and regenerates every result from a pinned
+    snapshot.
 \end{itemize}
 
 \section*{Thesis outline}
@@ -72,7 +75,7 @@ The thesis makes two contributions:
 Chapter~\ref{ch:background} introduces the certification schemes, the
 OpenSSL family of libraries, the sec-certs project, and related work.
 Chapter~\ref{ch:method} defines the dataset, the library and algorithm
-detection, and the metrics, and describes the planned extensions. Chapter~\ref{ch:results} presents the
+detection, and the metrics. Chapter~\ref{ch:results} presents the
 findings for each research question, and Chapter~\ref{ch:discussion}
 interprets them and considers threats to validity. The Conclusion summarizes
 the contributions and proposes future work.
