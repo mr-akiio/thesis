@@ -17,7 +17,7 @@ other related work (Section~\ref{sec:related}).
 Common Criteria (CC), standardized as ISO/IEC~15408~\cite{iso15408}, is a
 framework for evaluating the security of IT products. The product under
 evaluation is called the Target of Evaluation (TOE). The vendor describes
-the TOE and its security claims in a Security Target (ST), which may claim
+the TOE and its security claims in a Security Target, which may claim
 conformance to a Protection Profile, a reusable set of requirements for a
 class of products. An accredited laboratory evaluates the TOE against those
 claims at a chosen Evaluation Assurance Level (EAL), and a national scheme
@@ -32,7 +32,7 @@ Three properties of the scheme are relevant to this thesis:
     evaluated.
   \item \textbf{Disclosure is not uniform.} CC does not require a list of
     third-party components in a form suited to analysis. Vendors decide how
-    much to reveal, and the public version of an ST may be sanitized.
+    much to reveal, and the public version of a Security Target may be sanitized.
   \item \textbf{Certificates change over time.} A certified product can be
     updated through assurance continuity, which produces maintenance
     reports. A maintenance report can name libraries that the original
@@ -69,7 +69,7 @@ reported separately (Table~\ref{tab:openssl-fips}).
 \section{OpenSSL and its forks}
 \label{sec:libraries}
 
-OpenSSL is an open-source implementation of the TLS protocol and a
+OpenSSL is an open-source implementation of the Transport Layer Security (TLS) protocol and a
 general-purpose cryptographic library. Its current release policy provides a
 new release every six months, and from version~3.5, a long-term support
 release every two years with at least five years of
@@ -107,8 +107,8 @@ are not treated as forks. Table~\ref{tab:libraries} lists the libraries within t
       improving security; developed mainly in the OpenBSD source
       tree~\cite{libressl}. \\
     BoringSSL & Google's fork, created to replace a growing set of private
-      patches. Not intended for general use, and without API or ABI stability
-      guarantees~\cite{langley2014boringssl,boringssl}. \\
+      patches. Not intended for general use, and without a stable application
+      programming interface (API)~\cite{langley2014boringssl,boringssl}. \\
     AWS-LC & Maintained by the AWS Cryptography team; based on code from both
       BoringSSL and OpenSSL~\cite{awslc}. \\
     quictls & A further member of the OpenSSL family of

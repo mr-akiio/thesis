@@ -2,11 +2,21 @@
 \label{ch:method}
 
 This chapter describes how library mentions and cryptographic algorithms are
-extracted from certification data and how the research questions are answered.
-The analysis builds on the keywords that sec-certs already extracts from the
-certification documents, and adds three searches of its own over the document
-texts: for OpenSSL-family libraries that sec-certs does not recognize, for
-OpenSSL API names, and for algorithms in context.
+extracted from certification data and how they are turned into answers to the
+two research questions. The analysis builds on the keywords that sec-certs
+already extracts from the certification documents, because these cover every
+certificate in a uniform way and can be reproduced from a pinned snapshot. The
+keywords miss some libraries and some uses, so the toolkit adds three searches
+of its own over the document texts: for OpenSSL-family libraries that sec-certs
+does not recognize, for OpenSSL API names,
+and for algorithms in context.
+
+Section~\ref{sec:data} defines the data and its preparation.
+Section~\ref{sec:heuristics} describes how libraries are detected for RQ1, and
+Section~\ref{sec:country-method} how algorithms are assigned to countries for
+RQ2. Section~\ref{sec:metrics} defines the measures reported in
+Chapter~\ref{ch:results}, and the last two sections describe the tooling and how
+the results can be reproduced.
 
 \section{Data source and scope}
 \label{sec:data}
@@ -48,11 +58,13 @@ Targets. The texts of these documents are not part of the downloaded snapshot,
 so the text searches below cover only the original documents. The OpenSSL API
 search (Section~\ref{sec:api-method}) also reads the CC certificate document.
 
-Two normalization steps precede the analysis. Certificates whose manufacturer or
-vendor name is obfuscated as an e-mail address in the dataset are excluded. CC
-manufacturer names are unified by a rule-based pipeline: comma exceptions, removal
-of legal suffixes, an exact mapping and finally substring patterns, with the first
-match winning. It merges variants such as different spellings of one company. CC
+Three preparation steps precede the analysis. First, certificates whose
+manufacturer or vendor name is obfuscated as an e-mail address in the dataset are
+excluded. Second, CC manufacturer names are unified by a sequence of rules:
+special handling of company names that contain a comma, removal of legal suffixes
+such as \enquote{Inc.}, an exact mapping of known names and finally substring
+patterns, with the first matching rule winning. These rules merge variants such as
+different spellings of one company. Third, CC
 product categories are collapsed so that all network device and all smart card
 categories form one group each. FIPS~140 vendor names are used as published.
 
@@ -119,21 +131,21 @@ assigned to one class, checked in this order:
 \section{Algorithm mentions by country}
 \label{sec:country-method}
 
-The algorithms come from the sec-certs keyword categories for symmetric and
+The algorithm mentions come from the sec-certs keyword categories for symmetric and
 asymmetric cryptography, hash functions, post-quantum cryptography and elliptic
 curves. Some keyword labels almost always match something other than the
 algorithm. Sampling the matched text showed, for example, that \enquote{Skinny}
 refers to the Cisco Skinny Client Control Protocol, \enquote{Falcon} to product
 names and \enquote{HPC} to the German Health Professional Card. Thirteen such
 labels are discarded. Two further labels are usually genuine but share a name with
-something else: SEED, which also denotes a DRBG seed or a DSA domain parameter,
+something else: SEED, which also denotes the seed of a random number generator,
 and CAST, which in FIPS~140 also abbreviates the Cryptographic Algorithm
 Self-Test. For these two, a mention only counts if the certificate text contains
 an occurrence whose surrounding 50 characters do not mark the other meaning.
 
-For CC the country is the certification scheme. FIPS~140 records have no
-country field, so the vendor's headquarters country is used instead. It was
-assigned by hand for the vendors with the most certificates, which leaves 25\,\%
+For CC, the country of a certificate is the country of its certification
+scheme. FIPS~140 records have no country field, so the vendor's headquarters
+country is used instead. This country was assigned by hand for the vendors with the most certificates, which leaves 25\,\%
 of the FIPS certificates with an unknown country. Those certificates are left
 out of the country comparisons. Each reported value is the share of a country's
 certificates that mention the algorithm at least once, with the report and the

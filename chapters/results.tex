@@ -1,6 +1,16 @@
 \chapter{Results}
 \label{ch:results}
 
+This chapter presents the findings, using the methods and metrics of
+Chapter~\ref{ch:method}. It first describes the analyzed snapshot, because
+every count that follows depends on which certificates and documents it
+contains. Section~\ref{sec:results-rq1} then answers RQ1: how often OpenSSL and
+its forks are mentioned, how this has changed over time, in which product
+categories and by which vendors, and how many certificates use OpenSSL API names
+without naming the library. Section~\ref{sec:results-country} answers RQ2 by
+comparing the algorithms mentioned in each country and the part OpenSSL plays in
+them. The findings are interpreted in Chapter~\ref{ch:discussion}.
+
 \section{Dataset overview}
 \label{sec:results-overview}
 
@@ -284,8 +294,8 @@ use a derivative rather than OpenSSL itself. All 45 CC derivatives are
 BoringSSL. The 67 FIPS derivatives are BoringSSL (29), RSA BSAFE (18), BoringSSL
 or AWS-LC identified only through \texttt{service\_indicator.h} (12) and AWS-LC
 (8). Only 16 certificates name OpenSSL in their text without it appearing in the
-keywords. This does not measure the recall of the keyword extraction in
-general, because certificates that name OpenSSL without using any of its API
+keywords. This small number does not show that the keyword extraction finds
+almost every mention of OpenSSL, because certificates that name OpenSSL without using any of its API
 names were not part of the scan. The largest
 class, 122 certificates, contains API names but no library name. These are
 candidates for undeclared OpenSSL use, but they need manual review, because the
@@ -320,12 +330,12 @@ country, as described in Section~\ref{sec:country-method}.
 
 Figures~\ref{fig:cc-country-heatmap} and~\ref{fig:fips-country-heatmap} show the
 30 algorithms with the highest average share. Most countries share a common core
-of AES, SHA-2, SHA-1, MAC constructions (HMAC and CMAC, which the keyword
-extraction does not distinguish) and Diffie--Hellman. The clearest national signal is
+of AES, SHA-2, SHA-1, message authentication codes (HMAC and CMAC, which the
+keyword extraction does not distinguish) and Diffie--Hellman. The clearest national signal is
 Korea: 37\,\% of Korean CC certificates mention SEED and 26\,\% mention ARIA,
 against 1.7\,\% and 0.7\,\% of all CC certificates. In FIPS~140, a country often
 stands for only a few vendors. The UK figures, for example, reflect almost
-entirely nCipher, which explains Serpent and Twofish at 45\,\% and RIPEMD at
+entirely the vendor nCipher, which explains Serpent and Twofish at 45\,\% and RIPEMD at
 84\,\%.
 
 \begin{figure}[htbp]
@@ -346,7 +356,8 @@ entirely nCipher, which explains Serpent and Twofish at 45\,\% and RIPEMD at
 \subsection{Product category and issue period}
 \label{sec:results-country-confounders}
 
-Two confounders affect the CC comparison. First, schemes certify different
+Two other factors can make countries look different although their
+preferences are the same, and both affect the CC comparison. First, schemes certify different
 product mixes: 89\,\% of French certificates are smart cards, while the largest
 group of US certificates are network devices (34\,\%) and none are smart cards.
 Figures~\ref{fig:cc-country-smartcards} and~\ref{fig:cc-country-network}
@@ -416,7 +427,8 @@ Figure~\ref{fig:openssl-gap} compares the algorithms mentioned by OpenSSL-based
 certificates with those mentioned by other certificates. OpenSSL-based documents
 tend to list the whole OpenSSL algorithm catalogue, so they mention almost every
 algorithm more often. The elliptic-curve algorithms show the largest gap. ECDSA
-and the NIST curves differ by about 40 percentage points in both schemes, and
+and the curves standardized by the US National Institute of Standards and
+Technology (NIST) differ by about 40 percentage points in both schemes, and
 ECDH does so among CC network devices, but only by 20 points in FIPS~140, where
 DSA and Diffie--Hellman show larger gaps (about 33 points).
 Among CC network devices, 3DES is the clearest exception: OpenSSL-based
@@ -438,7 +450,7 @@ certificates mention it 9 percentage points less often.
 \end{figure}
 
 OpenSSL also ships several national ciphers: SEED and ARIA (Korea), Camellia
-(Japan) and SM4 (China). Table~\ref{tab:national-ciphers} shows how often the
+(Japan), SM4 (China) and GOST (Russia). Table~\ref{tab:national-ciphers} shows how often the
 certificates that mention each cipher are OpenSSL-based, compared with all
 certificates in the same scope. In FIPS~140, outside the home country, SEED,
 ARIA, Camellia and SM4 mentions are OpenSSL-based about twice as often as the

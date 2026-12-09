@@ -14,8 +14,9 @@ both describe products that are rarely built from scratch: cryptography
 in particular tends to come from a small number of shared libraries.
 
 OpenSSL is one of the most prominent of these libraries. The effects of
-its widespread reuse became visible in 2014, when the Heartbleed
-vulnerability (CVE-2014-0160) prompted large-scale measurement of how
+its widespread reuse became visible in 2014 with Heartbleed
+(CVE-2014-0160), a flaw in OpenSSL that let attackers read the memory of
+servers using it. Heartbleed prompted large-scale measurement of how
 many services were exposed and how quickly they were
 patched~\cite{durumeric2014heartbleed}. In the same year, LibreSSL was
 forked from OpenSSL~\cite{libressl} and Google announced
