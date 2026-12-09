@@ -36,9 +36,10 @@ under FIPS~140-3.
 
 This section counts certificates that mention each library. Most counts come from
 the \texttt{crypto\_library} keywords that sec-certs extracts from the document
-texts, and the rest from the text search of Section~\ref{sec:heuristics}. A CC certificate counts when the library is named in its certification
-report or Security Target, and a FIPS~140 certificate when it is named in its
-Security Policy. A mention is not necessarily a dependency: it can also come from
+texts, and the rest from the text search of Section~\ref{sec:heuristics}. A CC
+certificate counts when the library is named in its certification report, its
+Security Target or one of its maintenance updates, and a FIPS~140 certificate
+when it is named in its Security Policy. A mention is not necessarily a dependency: it can also come from
 a license notice, a test tool or a list of excluded components. These counts
 therefore include incidental mentions and are an upper bound on documented use.
 At the same time, they miss products that use a library without naming it
@@ -54,7 +55,7 @@ outside the OpenSSL family, which Table~\ref{tab:prevalence} includes for
 comparison.
 
 OpenSSL is by far the most frequently mentioned library. It appears in
-1,196 CC certificates (17.5\,\%) and 968 FIPS~140 certificates (17.9\,\%), and
+1,205 CC certificates (17.7\,\%) and 968 FIPS~140 certificates (17.9\,\%), and
 accounts for 63\,\% of the CC certificates and 79\,\% of the FIPS~140
 certificates that mention any library. The next general-purpose libraries are an
 order of magnitude less common: BoringSSL (94 CC, 60 FIPS) and NSS (75 CC,
@@ -65,20 +66,26 @@ AWS-LC appears in no CC document and in ten FIPS~140 Security Policies, all
 validated since October~2023. Nine are modules from Amazon Web Services, and one
 is a SafeLogic CryptoComply module built on AWS-LC. None of the ten has a
 library keyword in sec-certs, so they are absent from the keyword-based counts.
-quictls is not mentioned in any certificate. The CC figures also contain smart card libraries that do not
-appear in Table~\ref{tab:prevalence}: Neslib (214 certificates), the Infineon
-libraries (114) and AT1 (51), together with 163 certificates in which sec-certs
-recognized only a generic library name.
+quictls is not mentioned in any certificate. The CC figures also contain smart
+card libraries that do not appear in Table~\ref{tab:prevalence}: Neslib (214
+certificates), the Infineon libraries (114) and AT1 (51), together with 174
+certificates in which sec-certs recognized only a generic library name.
 
-OpenSSL is usually the only library a certificate names. Only 132 of the CC
+The maintenance updates change the CC figures only slightly. They name a library
+in 17 certificates whose original report and Security Target name none, and they
+add nine certificates for OpenSSL, two for libgcrypt and one for BouncyCastle.
+No other library gains a certificate.
+
+OpenSSL is usually the only library a certificate names. Only 138 of the CC
 certificates that mention OpenSSL (11\,\%) also name another library, most often
-libgcrypt (46) or NSS (38), and 20 also name BoringSSL. In FIPS~140 this applies
+libgcrypt (48) or NSS (38), and 20 also name BoringSSL. In FIPS~140 this applies
 to 66 certificates (7\,\%), most often together with NSS (31).
 
-The choice of documents matters for CC. Of the 1,196 CC certificates that mention
-OpenSSL, 475 name it only in the Security Target and 225 only in the
-certification report. An analysis restricted to one of the two documents would
-miss 40\,\% or 19\,\% of them.
+The choice of documents matters for CC. Of the 1,205 CC certificates that mention
+OpenSSL, 475 name it only in the Security Target, 225 only in the certification
+report and 9 only in a maintenance update. An analysis restricted to the
+certification reports would miss 40\,\% of them, and one restricted to the
+Security Targets 19\,\%.
 
 \begin{table}[htbp]
   \centering
@@ -90,30 +97,31 @@ miss 40\,\% or 19\,\% of them.
     \cmidrule(lr){2-3} \cmidrule(lr){4-5}
     Library & $n$ & \% & $n$ & \% \\
     \midrule
-    OpenSSL      & 1,196 & 17.5 & 968 & 17.9 \\
+    OpenSSL      & 1,205 & 17.7 & 968 & 17.9 \\
     BoringSSL    &    94 &  1.4 &  60 &  1.1 \\
     LibreSSL     &     2 & $<$0.1 &   0 &  0.0 \\
     AWS-LC       &     0 &  0.0 &  10 &  0.2 \\
     quictls      &     0 &  0.0 &   0 &  0.0 \\
     \midrule
     NSS          &    75 &  1.1 & 118 &  2.2 \\
-    libgcrypt    &    48 &  0.7 &  42 &  0.8 \\
-    BouncyCastle &    33 &  0.5 &  27 &  0.5 \\
+    libgcrypt    &    50 &  0.7 &  42 &  0.8 \\
+    BouncyCastle &    34 &  0.5 &  27 &  0.5 \\
     wolfSSL      &    12 &  0.2 &  16 &  0.3 \\
     GnuTLS       &     2 & $<$0.1 &  28 &  0.5 \\
     Nettle       &     1 & $<$0.1 &  12 &  0.2 \\
     Crypto++     &     6 &  0.1 &   6 &  0.1 \\
     mbedTLS      &     4 &  0.1 &   1 & $<$0.1 \\
     \midrule
-    Any OpenSSL family library & 1,270 & 18.6 & 1,037 & 19.1 \\
-    Any library                & 1,891 & 27.7 & 1,221 & 22.5 \\
+    Any OpenSSL family library & 1,279 & 18.8 & 1,037 & 19.1 \\
+    Any library                & 1,908 & 28.0 & 1,221 & 22.5 \\
     \bottomrule
   \end{tabular}
   \par\smallskip
   \footnotesize Percentages refer to the 6,819 CC and 5,423 FIPS~140 analyzed
   certificates. \enquote{Any library} also includes the smart card and generic
   libraries that the table does not list. AWS-LC and quictls come from the
-  text search, all other libraries from the sec-certs keywords.
+  text search, all other libraries from the sec-certs keywords. The CC counts
+  include the maintenance updates.
 \end{table}
 
 \subsection{Trend over time}
@@ -123,11 +131,11 @@ Figure~\ref{fig:prevalence} shows the share of certificates issued in each year
 that mention OpenSSL. In both schemes the share has risen. Before 2014 it stayed
 mostly between 8 and 13\,\% in CC and below 8\,\% in FIPS~140, apart from
 single-year peaks. Between 2015 and 2017 it rose in both schemes, and since 2017 it has
-stayed between roughly 19 and 27\,\%, with the two schemes close to each other.
+stayed between roughly 19 and 28\,\%, with the two schemes close to each other.
 This rise follows Heartbleed in 2014, but the data cannot tell whether
 products adopted OpenSSL more often or whether vendors began to disclose it more
 often. The 2026 values cover only part of the year. The FIPS~140 value of
-37\,\% (159 of 435 certificates) is the highest so far, but it may change as the
+37\,\% (159 of 433 certificates) is the highest so far, but it may change as the
 year's validations are added.
 
 \begin{figure}[htbp]
@@ -143,17 +151,17 @@ year's validations are added.
 
 OpenSSL is concentrated in a few CC product categories
 (Table~\ref{tab:openssl-cc-category}). Network devices are both the largest
-group, with 391 certificates, and the category with the highest share (40\,\%).
+group, with 392 certificates, and the category with the highest share (41\,\%).
 Operating systems, detection devices and multi-function devices
 (printers) follow with 29--38\,\%. Smart cards are the opposite case: they make up a
-third of all CC certificates, but only 6 of 2,281 mention OpenSSL. They rely on
+third of all CC certificates, but only 6 of 2,280 mention OpenSSL. They rely on
 the dedicated smart card libraries listed above.
 
 The same split appears in the assurance levels. No CC certificate at EAL5 or
 higher mentions OpenSSL, and these levels are dominated by smart cards. Among
-the lower levels, the share is highest at EAL2 (339 of 1,295 certificates, 26\,\%),
+the lower levels, the share is highest at EAL2 (342 of 1,292 certificates, 26\,\%),
 and lower at EAL3 (14\,\%) and EAL4 (7\,\%). Almost half of the OpenSSL
-certificates (590, 49\,\%) have no EAL at all, and 42\,\% of all certificates
+certificates (596, 49\,\%) have no EAL at all, and 42\,\% of all certificates
 without an EAL mention OpenSSL. Most certificates without an EAL claim conformance
 to a Protection Profile that does not define one, such as those for network
 devices.
@@ -167,32 +175,32 @@ devices.
     \toprule
     Category & OpenSSL & All & \% \\
     \midrule
-    Network Devices and Systems             & 391 &   969 & 40.4 \\
-    Other Devices and Systems               & 244 & 1,194 & 20.4 \\
-    Multi-Function Devices                  & 226 &   780 & 29.0 \\
+    Network Devices and Systems             & 392 &   966 & 40.6 \\
+    Other Devices and Systems               & 248 & 1,192 & 20.8 \\
+    Multi-Function Devices                  & 227 &   780 & 29.1 \\
     Operating Systems                       &  95 &   259 & 36.7 \\
-    Boundary Protection Devices and Systems &  55 &   270 & 20.4 \\
-    Data Protection                         &  50 &   261 & 19.2 \\
+    Boundary Protection Devices and Systems &  55 &   268 & 20.5 \\
+    Data Protection                         &  52 &   260 & 20.0 \\
     Mobility                                &  35 &   140 & 25.0 \\
     Detection Devices and Systems           &  31 &    81 & 38.3 \\
     Access Control Devices and Systems      &  28 &   161 & 17.4 \\
     Products for Digital Signatures         &  17 &   193 &  8.8 \\
+    Key Management Systems                  &   9 &    59 & 15.3 \\
     Databases                               &   8 &   104 &  7.7 \\
-    Key Management Systems                  &   8 &    59 & 13.6 \\
-    Smart Cards                             &   6 & 2,281 &  0.3 \\
+    Smart Cards                             &   6 & 2,280 &  0.3 \\
     Other categories                        &   2 &    76 &  2.6 \\
     \bottomrule
   \end{tabular}
   \par\smallskip
-  \footnotesize \enquote{All} counts every CC certificate in the snapshot in
-  that category.
+  \footnotesize \enquote{All} counts the analyzed CC certificates in that
+  category.
 \end{table}
 
 In FIPS~140, OpenSSL is mainly a software component
 (Table~\ref{tab:openssl-fips}). Software modules make up 606 of the 968
-OpenSSL certificates, and 29\,\% of all software modules mention OpenSSL,
+OpenSSL certificates, and 30\,\% of all software modules mention OpenSSL,
 against 10\,\% of hardware modules. The share is also higher under FIPS~140-3
-(29\,\%) than under FIPS~140-2 (17\,\%). None of the FIPS~140-1 certificates
+(30\,\%) than under FIPS~140-2 (17\,\%). None of the FIPS~140-1 certificates
 mentions OpenSSL. Most OpenSSL certificates are at security level~1 (724), which is
 typical of software modules, followed by level~2 (202) and level~3 (42), and none
 are at level~4. Of the 968 certificates, 751 are already historical and 217 are
@@ -207,20 +215,20 @@ active.
     \toprule
     & OpenSSL & All & \% \\
     \midrule
-    Software        & 606 & 2,082 & 29.1 \\
-    Hardware        & 316 & 3,104 & 10.2 \\
-    Firmware        &  23 &   174 & 13.2 \\
-    Software-Hybrid &  19 &   122 & 15.6 \\
-    Firmware-Hybrid &   4 &    60 &  6.7 \\
+    Software        & 606 & 2,032 & 29.8 \\
+    Hardware        & 316 & 3,042 & 10.4 \\
+    Firmware        &  23 &   172 & 13.4 \\
+    Software-Hybrid &  19 &   120 & 15.8 \\
+    Firmware-Hybrid &   4 &    57 &  7.0 \\
     \midrule
-    FIPS~140-1      &   0 &   308 &  0.0 \\
-    FIPS~140-2      & 729 & 4,420 & 16.5 \\
-    FIPS~140-3      & 239 &   814 & 29.4 \\
+    FIPS~140-1      &   0 &   301 &  0.0 \\
+    FIPS~140-2      & 729 & 4,315 & 16.9 \\
+    FIPS~140-3      & 239 &   807 & 29.6 \\
     \bottomrule
   \end{tabular}
   \par\smallskip
-  \footnotesize \enquote{All} counts every FIPS~140 certificate in the snapshot
-  of that module type or standard.
+  \footnotesize \enquote{All} counts the analyzed FIPS~140 certificates of that
+  module type or standard.
 \end{table}
 
 The OpenSSL certificates come from many vendors, 299 in CC and 365 in FIPS~140,
@@ -243,7 +251,7 @@ would rank second.
     CC manufacturer & $n$ & FIPS~140 vendor & $n$ \\
     \midrule
     Ricoh                  & 85 & Juniper Networks        & 72 \\
-    HP                     & 76 & Red Hat                 & 34 \\
+    HP                     & 77 & Red Hat                 & 34 \\
     HPE Juniper Networking & 54 & Aruba (HPE)             & 26 \\
     Xerox                  & 40 & Oracle                  & 23 \\
     Kyocera                & 34 & Aruba Networks          & 19 \\
@@ -392,8 +400,11 @@ than a legacy one: SEED rises from 32\,\% to 41\,\% and ARIA from 7\,\% to
 \label{sec:results-country-openssl}
 
 A certificate counts as OpenSSL-based when OpenSSL appears among the crypto
-libraries detected in its documents. This applies to 1,196 of 6,819 CC
-certificates and 968 of 5,423 FIPS~140 certificates.
+libraries detected in its report or Security Target, or in its Security Policy
+for FIPS~140 (Section~\ref{sec:country-method}). This applies to 1,196 of 6,819
+CC certificates and 968 of 5,423 FIPS~140 certificates. The CC count is nine
+lower than in Section~\ref{sec:results-mentions}, because the maintenance
+updates are not used here.
 Figure~\ref{fig:openssl-country} shows how this share differs by country. Among
 CC schemes it ranges from 53\,\% in Sweden to 1.4\,\% in France. Part of this
 gap is product mix again, so the second panel restricts CC to network devices,
