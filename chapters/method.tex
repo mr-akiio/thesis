@@ -144,9 +144,8 @@ counts as OpenSSL-based when OpenSSL appears among its sec-certs library keyword
 \paragraph{Prevalence (RQ1).} For each library and scheme, prevalence is the
 share of analyzed certificates that mention the library. It is broken down by
 issue year, product category and EAL for CC, by module type, standard and security
-level for FIPS~140, and by vendor. Because the method does not yet separate
-dependencies from incidental mentions (Section~\ref{sec:planned}), prevalence
-counts every mention.
+level for FIPS~140, and by vendor. The method does not separate dependencies
+from incidental mentions, so prevalence counts every mention.
 
 \paragraph{Certification lag (RQ2).} The lag is defined over certificates with a
 known library version.
@@ -172,9 +171,13 @@ the version of the library that loads it, so FIPS provider certificates are
 reported separately. The sec-certs keywords carry no OpenSSL version, so the lag
 requires the version extraction described in Section~\ref{sec:planned}.
 
-{Decide how to treat vendor-patched versions, whose version strings can hide
-backported fixes, and whether lag can also be computed for the forks, which may
-have no comparable versioned releases.}
+Vendors and distributions often ship a patched build whose version string, such
+as \texttt{1.0.2k-fips}, names an upstream release but may include backported
+fixes. The lag is computed from the upstream release that the string names, and
+versions with a vendor or distribution suffix are flagged as patched. The lag is
+reported both with and without them. The lag is computed for OpenSSL only. The
+forks are covered by the prevalence analysis, because BoringSSL has no versioned
+releases and AWS-LC and LibreSSL appear in too few certificates to summarize.
 
 \paragraph{Business and supply-chain indicators (RQ1, RQ2).} These comprise library
 adoption by vendor over time, the concentration of certificates on a few vendors,
@@ -183,72 +186,19 @@ transition from FIPS~140-2 to 140-3.
 
 \paragraph{Workflow quality (RQ3).} RQ3 is assessed by whether the complete
 analysis can be regenerated from the pinned snapshot using the published
-notebooks, and, once the planned extraction exists, by its measured quality.
+notebooks.
 
-\section{Planned extensions}
+\section{Planned extension: version extraction}
 \label{sec:planned}
 
-The following parts of the method are designed but not yet implemented. The
-results in Chapter~\ref{ch:results} do not depend on them.
+The following part of the method is designed but not yet implemented. The
+results in Chapter~\ref{ch:results} do not depend on it.
 
-\paragraph{Evidence levels.} A match is not necessarily a dependency. A document
-may mention OpenSSL because of a license notice, as a tool used in guidance or
-testing, or in a list of excluded components. Each mention is therefore to
-receive an evidence level, as defined in Table~\ref{tab:evidence}, so that a
-reader can see how strong the evidence behind each figure is.
-
-\begin{table}[htbp]
-  \centering
-  \caption{Evidence levels for library mentions (planned)}
-  \label{tab:evidence}
-  \begin{tabular}{lp{0.72\textwidth}}
-    \toprule
-    Level & Meaning \\
-    \midrule
-    E1 & The library is explicitly described as a component of the product
-      or module, and its version is stated. \\
-    E2 & The library is explicitly described as a component, without a version. \\
-    E3 & A dependency is implied but not stated, for example a derived module or a
-      vendor-branded wrapper. \\
-    E0 & The library is mentioned, but not as a dependency, for example in a
-      license notice or as a test tool. Excluded from dependency counts. \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\paragraph{Version extraction.} To compute the lag of Equation~\ref{eq:lag}, the
+To compute the lag of Equation~\ref{eq:lag}, the
 library version is to be extracted from the text next to each mention. The
 patterns must handle the version strings used across OpenSSL's naming schemes,
 such as \texttt{0.9.8zh}, \texttt{1.0.2k} and \texttt{3.0.8}, and qualifiers such
 as \enquote{FIPS Object Module} or \enquote{FIPS Provider}.
-
-\subsection{AI-assisted document parsing}
-\label{sec:ai}
-
-Vendors may redact or generalize their descriptions of dependencies, so regular
-expressions alone can miss implicit references and cannot judge the role of a
-mention. A large language model is to be used for two tasks: assigning an
-evidence level and a normalized library and version to each candidate mention,
-and searching a selected set of documents with no regular-expression match for
-implicit references, such as the 122 certificates with OpenSSL API names but no
-library name (Section~\ref{sec:results-api-detection}).
-
-Model output is to be treated as a measured classifier rather than as ground
-truth:
-
-\begin{enumerate}
-  \item A random, stratified sample of mentions is annotated manually, and
-    kept separate from the data used to develop the prompts.
-  \item Precision and recall are reported on this sample, per evidence level and
-    for regular expressions alone versus regular expressions with the model.
-  \item Every model answer must quote the passage that supports it, and an
-    answer whose quotation does not appear in the source document is rejected.
-  \item The model identifier, prompts, and responses are stored, so that the
-    analysis can be rerun from cached responses without calling the model.
-\end{enumerate}
-
-{Choose the model and decide the sample size and whether a second annotator
-is available. Consider the cost of running the model on the full corpus.}
 
 \section{Analysis and visualization}
 \label{sec:tooling}

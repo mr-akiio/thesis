@@ -1,9 +1,7 @@
 \chapter{Results}
 \label{ch:results}
 
-{The dataset overview, RQ1 and the country analysis are filled in. They rest on
-the library and algorithm keywords that sec-certs extracts, not yet on the
-evidence levels of Table~\ref{tab:evidence}. The extraction quality, RQ2 and RQ3
+{The dataset overview, RQ1 and the country analysis are filled in. RQ2 and RQ3
 are still empty.}
 
 \section{Dataset overview}
@@ -36,26 +34,6 @@ under FIPS~140-3.
   \end{tabular}
 \end{table}
 
-\section{Extraction quality}
-\label{sec:results-quality}
-
-Because the remaining results rest on the extraction, its measured quality is
-reported first (Table~\ref{tab:quality}).
-
-\begin{table}[htbp]
-  \centering
-  \caption{Extraction quality on the annotated sample}
-  \label{tab:quality}
-  \begin{tabular}{lrr}
-    \toprule
-    Method & Precision & Recall \\
-    \midrule
-    Regular expressions & -- & -- \\
-    Regular expressions and model & -- & -- \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
 \section{RQ1: Footprint of OpenSSL and its forks}
 \label{sec:results-rq1}
 
@@ -63,8 +41,9 @@ This section counts certificates that mention each library. Most counts come fro
 the \texttt{crypto\_library} keywords that sec-certs extracts from the document
 texts, and the rest from the text search of Section~\ref{sec:heuristics}. A CC certificate counts when the library is named in its certification
 report or Security Target, and a FIPS~140 certificate when it is named in its
-Security Policy. A mention is not necessarily a dependency, so these counts
-cover evidence levels E0--E3 together and are an upper bound on documented use.
+Security Policy. A mention is not necessarily a dependency: it can also come from
+a license notice, a test tool or a list of excluded components. These counts
+therefore include incidental mentions and are an upper bound on documented use.
 At the same time, they miss products that use a library without naming it
 (Section~\ref{sec:results-api-detection}).
 
@@ -361,8 +340,7 @@ and FIPS provider certificates.}
 \label{sec:results-rq3}
 
 {Describe the resulting workflow, its integration points with sec-certs,
-whether the analysis was successfully regenerated from the snapshot, and the model
-cost.}
+and whether the analysis was successfully regenerated from the snapshot.}
 
 \section{Cryptographic algorithms by country}
 \label{sec:results-country}
