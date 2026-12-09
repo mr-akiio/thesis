@@ -1,38 +1,42 @@
 \chapter{Background}
 \label{ch:background}
 
-This chapter introduces the two certification schemes, the family of
-libraries under study, and the sec-certs project, and then reviews related
-work.
-
-Statement on AI use: I used AI for proof reading, formatting and help with latex bugs.
+The certified products studied in this thesis come from two schemes, Common
+Criteria (CC) and FIPS~140, and the public documents these schemes produce are
+the only evidence of which libraries the products use. What a library mention
+can show depends on what each scheme certifies and what it requires vendors to
+disclose. This chapter therefore first introduces the two schemes
+(Sections~\ref{sec:cc} and~\ref{sec:fips}). It then describes OpenSSL and the
+libraries derived from it (Section~\ref{sec:libraries}), the sec-certs project,
+which makes the documents machine-readable (Section~\ref{sec:seccerts}), and
+other related work (Section~\ref{sec:related}).
 
 \section{Common Criteria}
 \label{sec:cc}
 
-Common Criteria, standardized as ISO/IEC~15408~\cite{iso15408}, is a
+Common Criteria (CC), standardized as ISO/IEC~15408~\cite{iso15408}, is a
 framework for evaluating the security of IT products. The product under
 evaluation is called the Target of Evaluation (TOE). The vendor describes
-the TOE and its security claims in a Security Target (ST), which may claim
+the TOE and its security claims in a Security Target, which may claim
 conformance to a Protection Profile, a reusable set of requirements for a
 class of products. An accredited laboratory evaluates the TOE against those
 claims at a chosen Evaluation Assurance Level (EAL), and a national scheme
 issues the certificate and a certification report.
 
-Three properties of the scheme matter for this thesis:
+Three properties of the scheme are relevant to this thesis:
 
 \begin{itemize}
   \item \textbf{The certificate covers the claims, not the whole product.}
     A library may be part of the TOE, part of its environment, or merely
-    mentioned, so a mention alone does not establish that the library was
+    mentioned in the Security Target, so a mention alone does not establish that the library was
     evaluated.
   \item \textbf{Disclosure is not uniform.} CC does not require a list of
     third-party components in a form suited to analysis. Vendors decide how
-    much to reveal, and the public version of an ST may be sanitized.
+    much to reveal, and the public version of a Security Target may be sanitized.
   \item \textbf{Certificates change over time.} A certified product can be
     updated through assurance continuity, which produces maintenance
-    reports. These documents are a potential source of evidence on library
-    upgrades.
+    reports. A maintenance report can name libraries that the original
+    documents do not, so this thesis includes them in the library counts.
 \end{itemize}
 
 
@@ -48,24 +52,28 @@ Policy for each module. In contrast to CC, the object of a FIPS validation
 is the cryptographic module itself, so a library can appear either as the
 validated module or as a component inside a larger one.
 
-The standard is in the middle of a generational change that directly affects
-lifecycle analysis. FIPS~140-3 was approved in March~2019 and took effect in
+The standard is in the middle of a generational change that affects this
+thesis. FIPS~140-3 was approved in March~2019 and took effect in
 September of that year. CMVP began accepting FIPS~140-3 submissions in
 September~2020 and stopped accepting FIPS~140-2 submissions for new
 certificates in April~2022. In September~2026, the FIPS~140-2 validations were
 scheduled to move to the Historical List, although CMVP continues to support
 buying and using such modules for existing systems~\cite{nistTransition}.
+For this thesis, the transition has two consequences. A module that moves to
+the Historical List may still be in use, so a historical status does not mark
+the end of a product's life. The two standards also differ in when their
+validations were issued and in how often they mention OpenSSL, so they are
+reported separately (Table~\ref{tab:openssl-fips}).
 
 
 \section{OpenSSL and its forks}
 \label{sec:libraries}
 
-OpenSSL is an open-source implementation of the TLS protocol and a
+OpenSSL is an open-source implementation of the Transport Layer Security (TLS) protocol and a
 general-purpose cryptographic library. Its current release policy provides a
 new release every six months, and from version~3.5, a long-term support
 release every two years with at least five years of
-support~\cite{opensslReleaseStrategy}. This cadence is the upstream reference
-against which certification lag is measured in Chapter~\ref{ch:method}.
+support~\cite{opensslReleaseStrategy}.
 
 OpenSSL has its own relationship with FIPS~140. Historically, FIPS support was
 delivered through the separate OpenSSL FIPS Object Module, while the 3.x series
@@ -81,8 +89,9 @@ can therefore differ from the version of the library that loads it.
 
 Throughout this thesis, a \emph{fork} is a code base with a documented
 derivation from OpenSSL, and \emph{clone} is used only as the broader term from
-the thesis assignment. Independent TLS libraries that do not derive from OpenSSL
-are not treated as forks. Table~\ref{tab:libraries} lists the libraries in scope.
+the official thesis assignment, which asks about the \enquote{clones and forks}
+of OpenSSL. Independent TLS libraries that do not derive from OpenSSL
+are not treated as forks. Table~\ref{tab:libraries} lists the libraries within the scope of this thesis.
 
 \begin{table}[htbp]
   \centering
@@ -98,8 +107,8 @@ are not treated as forks. Table~\ref{tab:libraries} lists the libraries in scope
       improving security; developed mainly in the OpenBSD source
       tree~\cite{libressl}. \\
     BoringSSL & Google's fork, created to replace a growing set of private
-      patches. Not intended for general use, and without API or ABI stability
-      guarantees~\cite{langley2014boringssl,boringssl}. \\
+      patches. Not intended for general use, and without a stable application
+      programming interface (API)~\cite{langley2014boringssl,boringssl}. \\
     AWS-LC & Maintained by the AWS Cryptography team; based on code from both
       BoringSSL and OpenSSL~\cite{awslc}. \\
     quictls & A further member of the OpenSSL family of
@@ -108,35 +117,40 @@ are not treated as forks. Table~\ref{tab:libraries} lists the libraries in scope
   \end{tabular}
 \end{table}
 
-The list is deliberately open. Identifying further forks, as well as
-vendor-branded wrappers, is part of the first project phase
-(Section~\ref{sec:heuristics}).
+The list is deliberately open. Section~\ref{sec:heuristics} describes how
+libraries that sec-certs does not recognize are searched for, while
+identifying vendor-branded wrappers is left for future work.
 
 \section{The sec-certs project}
 \label{sec:seccerts}
 
-The sec-certs project~\cite{janovsky2024seccerts} collects CC and FIPS~140
-certification artifacts, processes them, and publishes the results at
-sec-certs.org. Its Python package exposes each scheme as a dataset object that
+The sec-certs project~\cite{janovsky2024seccerts} is developed by researchers
+at the Centre for Research on Cryptography and Security (CRoCS) at Masaryk
+University. It was started because certification documents are published mostly
+as unstructured PDF files, which makes it hard to study the certification
+practice at scale. The project is open source and still actively developed. It
+collects CC and FIPS~140 certification artifacts, processes them, and
+continuously publishes the results at sec-certs.org. Its Python package exposes each scheme as a dataset object that
 can be downloaded in processed form or loaded from JSON. Its processing
 pipeline extracts data such as keywords from the documents and computes various
 heuristics over the certificates~\cite{seccertsDocs}. The thesis builds on this
 processed data instead of collecting the documents again.
 
-\section{Related work}
-\label{sec:related}
-
-The closest related work is the sec-certs study by Janovsky et
-al.~\cite{janovsky2024seccerts}. Its large-scale automated analysis of Common
-Criteria certificates maps vulnerabilities from the National Vulnerability
+The study that introduced sec-certs, by Janovsky et
+al.~\cite{janovsky2024seccerts}, is also the closest related work. Its
+large-scale automated analysis of CC certificates maps vulnerabilities from the National Vulnerability
 Database to certified products using unsupervised models, and identifies the
 security requirements associated with products that have fewer and less severe
 vulnerabilities. This thesis uses the same data source but changes the unit of
 analysis: it follows one family of cryptographic libraries across both schemes,
 rather than following vulnerabilities across CC products.
 
-Durumeric et al.~\cite{durumeric2014heartbleed} measured the population
-vulnerable to Heartbleed, its patching over time, and exploitation attempts.
+\section{Related work}
+\label{sec:related}
+
+Durumeric et al.~\cite{durumeric2014heartbleed} studied Heartbleed, the OpenSSL
+vulnerability discussed in the Introduction. They measured the vulnerable
+population, its patching over time, and exploitation attempts.
 Their work observes deployed systems on the Internet. This thesis asks a
 complementary question about the certified product population, which cannot be
 observed by scanning alone and for which documents are the main evidence.

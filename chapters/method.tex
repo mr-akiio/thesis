@@ -1,21 +1,32 @@
 \chapter{Methodology and Data Collection}
 \label{ch:method}
 
-This chapter describes how library dependencies are extracted from
-certification data and how the research questions are answered. The work
-proceeds in four phases: dataset exploration and definition of the search
-heuristics; the extraction pipeline with AI-assisted parsing; exploratory
-analysis, metrics, and visualization; and packaging of the reproducible
-notebooks.
+This chapter describes how library mentions and cryptographic algorithms are
+extracted from certification data and how they are turned into answers to the
+two research questions. The analysis builds on the keywords that sec-certs
+already extracts from the certification documents, because these cover every
+certificate in a uniform way and can be reproduced from a pinned snapshot. The
+keywords miss some libraries and some uses, so the toolkit adds three searches
+of its own over the document texts: for OpenSSL-family libraries that sec-certs
+does not recognize, for OpenSSL API names,
+and for algorithms in context.
+
+Section~\ref{sec:data} defines the data and its preparation.
+Section~\ref{sec:heuristics} describes how libraries are detected for RQ1, and
+Section~\ref{sec:country-method} how algorithms are assigned to countries for
+RQ2. Section~\ref{sec:metrics} defines the measures reported in
+Chapter~\ref{ch:results}, and the last two sections describe the tooling and how
+the results can be reproduced.
 
 \section{Data source and scope}
 \label{sec:data}
 
-The study covers all CC and FIPS~140-2 and 140-3 certificates indexed by
-sec-certs.org. The processed datasets are loaded through the documented Python
+The study covers all CC and FIPS~140 certificates indexed by sec-certs.org. The
+processed datasets are loaded through the documented Python
 interface~\cite{seccertsDocs}. The snapshot is downloaded once, with its
-documents, and the notebooks then load it from local JSON files, as shown in
-Listing~\ref{lst:datasets}.
+documents, by a script in the toolkit. The notebooks then load it from local JSON
+files, as shown in Listing~\ref{lst:datasets}. Setting the root directory lets
+sec-certs find the text of each document.
 
 \begin{lstlisting}[language=Python, caption={Loading the processed datasets},
   label={lst:datasets}]
@@ -30,171 +41,164 @@ fips = FIPSDataset.from_json("./datasets/FIPS_dataset.json")
 fips.root_dir = Path("./datasets")
 \end{lstlisting}
 
-For each certificate, the pipeline uses the vendor, the product name, the
-scheme, the certification dates, the certified security claims, and the text of
-the associated documents: Security Targets, certification reports, and
-maintenance reports for CC, and Security Policies for FIPS~140.
-
-{Record the sec-certs version and the dataset snapshot date. Confirm the
-exact certificate fields during Phase~1, because the API documentation does not
-list the per-certificate FIPS fields.}
-
 Because sec-certs.org is continuously updated, all counts in this thesis refer
-to one pinned snapshot, which is archived with the toolkit.
+to one pinned snapshot, which is archived with the toolkit. The CC dataset was
+processed on 10~September~2026 with sec-certs 0.4.1.post1.dev86, and the
+FIPS~140 dataset on 21~September~2026 with sec-certs 0.4.1.post1.dev138. The
+analysis itself ran with sec-certs 0.5.0.post1.dev4.
 
-\section{Detection heuristics}
+For each certificate, the analysis uses the manufacturer or vendor, the product
+name, the issue date, the certified security claims (the EAL for CC, and the
+standard, security level and module type for FIPS~140), and the text of the
+associated documents. For CC these are the certification report and the Security
+Target, and for FIPS~140 the Security Policy. For the library counts, CC also
+uses the keywords that sec-certs extracts from the maintenance updates of each
+certificate, that is, from their maintenance reports and updated Security
+Targets. The texts of these documents are not part of the downloaded snapshot,
+so the text searches below cover only the original documents. The OpenSSL API
+search (Section~\ref{sec:api-method}) also reads the CC certificate document.
+
+Three preparation steps precede the analysis. First, certificates whose
+manufacturer or vendor name is obfuscated as an e-mail address in the dataset are
+excluded. Second, CC manufacturer names are unified by a sequence of rules:
+special handling of company names that contain a comma, removal of legal suffixes
+such as \enquote{Inc.}, an exact mapping of known names and finally substring
+patterns, with the first matching rule winning. These rules merge variants such as
+different spellings of one company. Third, CC
+product categories are collapsed so that all network device and all smart card
+categories form one group each. FIPS~140 vendor names are used as published.
+
+\section{Library detection}
 \label{sec:heuristics}
 
-The first extraction step is deliberately high in recall: a set of regular
-expressions finds candidate mentions of each library and, where present, an
-adjacent version number. PDF text extraction can split names across lines, so the
-patterns tolerate whitespace, and they match version strings used across
-OpenSSL's naming schemes, such as \texttt{0.9.8zh}, \texttt{1.0.2k}, and
-\texttt{3.0.8}. Listing~\ref{lst:patterns} shows the initial patterns. BoringCrypto
-is mapped to BoringSSL because it is the name of BoringSSL's FIPS module.
-{Add a citation for BoringCrypto.}
+\paragraph{sec-certs keywords.} The sec-certs processing pipeline matches the
+document texts against a fixed set of regular expressions and stores the matches
+as keywords, grouped by category~\cite{seccertsDocs}. The
+\texttt{crypto\_library} category groups the matches under normalized library
+names. Of the OpenSSL family, it recognizes OpenSSL, BoringSSL and LibreSSL.
+Outside the family, it recognizes NSS, libgcrypt, GnuTLS, wolfSSL, mbedTLS,
+BouncyCastle, Crypto++, Nettle, MatrixSSL, several smart card libraries and a
+generic library name. A CC certificate counts as mentioning a library when the
+library is matched in its certification report, its Security Target or one of
+its maintenance updates, and a FIPS~140 certificate when it is matched in its
+Security Policy. For OpenSSL the
+stored match is almost always the bare name, so the keywords do not carry a
+version.
 
-\begin{lstlisting}[language=Python, caption={Initial library detection patterns},
-  label={lst:patterns}]
-import re
+\paragraph{Text search for further forks.} AWS-LC and quictls are not covered by
+the keywords, so the toolkit matches them directly in the certification reports,
+Security Targets and Security Policies, using
+the patterns in Listing~\ref{lst:patterns}. PDF text extraction can insert spaces
+and hyphens into names, for example \texttt{AWS -LC}, so the patterns tolerate
+them. Every match was checked by reading its context.
 
-LIBRARIES = {
-    "openssl": r"open\s?ssl",
-    "boringssl": r"boring\s?(?:ssl|crypto)",
-    "libressl": r"libre\s?ssl",
-    "aws-lc": r"aws[\s-]?lc",
-    "quictls": r"quictls",
-}
-QUALIFIER = (
-    r"(?:[\s-]+(?:fips|object|module|"
-    r"provider|library))*"
-)
-VERSION = (
-    r"(?:[\s-]+(?:version\s+|v)?"
-    r"(\d+\.\d+(?:\.\d+)?[a-z]{0,2}))?"
-)
-PATTERNS = {
-    name: re.compile(
-        rf"\b{lib}\b{QUALIFIER}{VERSION}",
-        re.IGNORECASE,
-    )
-    for name, lib in LIBRARIES.items()
+\begin{lstlisting}[language=Python, caption={Patterns for libraries that the
+  sec-certs keywords do not recognize}, label={lst:patterns}]
+TEXT_LIBRARY_PATTERNS = {
+    "AWS-LC": re.compile(r"\baws[\s\-_]*lc\b", re.IGNORECASE),
+    "quictls": re.compile(r"\bquic[\s\-]?tls\b", re.IGNORECASE),
 }
 \end{lstlisting}
 
-These patterns are a starting point. They will be tuned iteratively against the
-data, especially to distinguish standard OpenSSL from vendor-branded wrappers and
-independent forks. A match is also not necessarily a dependency: a document may
-mention OpenSSL because of a license notice, as a tool used in guidance or
-testing, or in a list of excluded components. Each mention therefore receives
-an evidence level, as defined in Table~\ref{tab:evidence}. The results report
-counts per level, so that a reader can see how strong the evidence behind each
-figure is.
+\subsection{OpenSSL API detection}
+\label{sec:api-method}
 
-\begin{table}[htbp]
-  \centering
-  \caption{Evidence levels assigned to library mentions}
-  \label{tab:evidence}
-  \begin{tabular}{lp{0.72\textwidth}}
-    \toprule
-    Level & Meaning \\
-    \midrule
-    E1 & The library is explicitly described as a component of the product
-      or module, and its version is stated. \\
-    E2 & The library is explicitly described as a component, without a version. \\
-    E3 & A dependency is implied but not stated, for example a derived module or a
-      vendor-branded wrapper. \\
-    E0 & The library is mentioned, but not as a dependency, for example in a
-      license notice or as a test tool. Excluded from dependency counts. \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+The keyword extraction records OpenSSL only when a document names the library.
+To find certificates that use OpenSSL without naming it, the texts of all
+certificates without OpenSSL in their keywords are scanned for OpenSSL API names.
+These are the 5,116 functions from the OpenSSL~3.3 manual whose names start with
+one of 30 known OpenSSL prefixes, such as \texttt{SSL\_}, \texttt{EVP\_} or
+\texttt{BIO\_}, together with header paths (\texttt{openssl/\dots}), library
+files (\texttt{libcrypto}, \texttt{libssl}) and core types such as
+\texttt{SSL\_CTX}. For CC the report, the Security Target and the certificate are
+scanned, and for FIPS~140 the Security Policy.
 
-\section{AI-assisted document parsing}
-\label{sec:ai}
+API names alone do not prove that OpenSSL is used, because its forks and
+API-compatible libraries share them. Each matching certificate is therefore
+assigned to one class, checked in this order:
+\begin{compactenum}
+  \item \emph{OpenSSL derivative}: a derivative library (BoringSSL, AWS-LC,
+    LibreSSL, RSA BSAFE or wolfSSL) is named in the text, BoringSSL, LibreSSL
+    or wolfSSL is declared in the keywords, or the text includes the header
+    \texttt{openssl/\allowbreak service\_indicator.h}, which exists only in
+    BoringSSL and AWS-LC.
+  \item \emph{OpenSSL named, not in keywords}: the text names OpenSSL, but the
+    keyword extraction did not record it.
+  \item \emph{API names only}: OpenSSL API names appear, but no library is
+    named.
+\end{compactenum}
 
-Vendors may redact or generalize their descriptions of dependencies, so regular
-expressions alone can miss implicit references and cannot judge the role of a
-mention. A large language model is therefore used for two tasks: assigning an
-evidence level and a normalized library and version to each candidate mention,
-and searching a selected set of documents with no regular-expression match for
-implicit references.
+\section{Algorithm mentions by country}
+\label{sec:country-method}
 
-Model output is treated as a measured classifier rather than as ground truth:
+The algorithm mentions come from the sec-certs keyword categories for symmetric and
+asymmetric cryptography, hash functions, post-quantum cryptography and elliptic
+curves. Some keyword labels almost always match something other than the
+algorithm. Sampling the matched text showed, for example, that \enquote{Skinny}
+refers to the Cisco Skinny Client Control Protocol, \enquote{Falcon} to product
+names and \enquote{HPC} to the German Health Professional Card. Thirteen such
+labels are discarded. Two further labels are usually genuine but share a name with
+something else: SEED, which also denotes the seed of a random number generator,
+and CAST, which in FIPS~140 also abbreviates the Cryptographic Algorithm
+Self-Test. For these two, a mention only counts if the certificate text contains
+an occurrence whose surrounding 50 characters do not mark the other meaning.
 
-\begin{enumerate}
-  \item A random, stratified sample of mentions is annotated manually, and
-    kept separate from the data used to develop the prompts.
-  \item Precision and recall are reported on this sample, per evidence level and
-    for regular expressions alone versus regular expressions with the model.
-  \item Every model answer must quote the passage that supports it, and an
-    answer whose quotation does not appear in the source document is rejected.
-  \item The model identifier, prompts, and responses are stored, so that the
-    analysis can be rerun from cached responses without calling the model.
-\end{enumerate}
-
-{Choose the model and decide the sample size and whether a second annotator
-is available. Consider the cost of running the model on the full corpus.}
+For CC, the country of a certificate is the country of its certification
+scheme. FIPS~140 records have no country field, so the vendor's headquarters
+country is used instead. This country was assigned by hand for the vendors with the most certificates, which leaves 25\,\%
+of the FIPS certificates with an unknown country. Those certificates are left
+out of the country comparisons. Each reported value is the share of a country's
+certificates that mention the algorithm at least once, with the report and the
+Security Target counted together for CC. Countries with fewer than 50
+certificates are not shown. In comparisons restricted to one product category or
+one issue period, the threshold is 30 certificates in that subset. A certificate
+counts as OpenSSL-based when OpenSSL appears among the sec-certs library keywords
+of its report or Security Target. Maintenance updates are not used here, because
+the algorithm keywords also come only from the original documents, so the CC
+count differs slightly from Section~\ref{sec:results-rq1}.
 
 \section{Metrics}
 \label{sec:metrics}
 
-\paragraph{Prevalence (RQ1).} For each library and scheme, prevalence is the share of
-certificates with a dependency at evidence level E1--E3, broken down by year,
-vendor, product category, and, for CC, assurance level. Because a mention is not
-evidence of evaluation, the analysis distinguishes the library's role where
-documents allow it.
+\paragraph{Prevalence (RQ1).} For each library and scheme, prevalence is the
+share of analyzed certificates that mention the library. It is broken down by
+issue year, product category and EAL for CC, by module type, standard and security
+level for FIPS~140, and by vendor. The method does not separate dependencies
+from incidental mentions, so prevalence counts every mention.
 
-\paragraph{Certification lag (RQ2).} The lag is defined over certificates with a known
-library version, which requires evidence level E1.
+\paragraph{Algorithms by country (RQ2).} For each country, the analysis reports
+the share of its certificates that mention each algorithm, also within single
+product categories and issue periods to separate the country from its product
+mix and era. The role of OpenSSL is measured in two ways: as the difference
+between the share of OpenSSL-based and other certificates that mention an
+algorithm, and, for each national cipher, as the share of the certificates
+mentioning it that are OpenSSL-based, compared with the share among all
+certificates in the same scope.
 
-\begin{definition}[Certification lag]
-  Let $c$ be a certificate whose product depends on library version $v$, let
-  $d_{\mathrm{cert}}(c)$ be the date of the certification event, and let
-  $d_{\mathrm{rel}}(v)$ be the upstream release date of $v$. The
-  \emph{certification lag} of $c$ is
-  \begin{equation}
-    L(c) = d_{\mathrm{cert}}(c) - d_{\mathrm{rel}}(v).
-    \label{eq:lag}
-  \end{equation}
-\end{definition}
-
-The certification event is the initial certificate or a maintenance
-or re-validation event, which are analyzed separately. Because calendar time does not
-capture how far a product has fallen behind, the lag is complemented by the
-\emph{release distance}, the number of upstream releases on the same branch
-between $v$ and the newest release available at $d_{\mathrm{cert}}(c)$. As
-Section~\ref{sec:libraries} shows, a validated provider version can differ from
-the version of the library that loads it, so FIPS provider certificates are
-reported separately.
-
-{Decide how to treat vendor-patched versions, whose version strings can hide
-backported fixes, and whether lag can also be computed for the forks, which may
-have no comparable versioned releases.}
-
-\paragraph{Business and supply-chain indicators (RQ1, RQ2).} These comprise library
-adoption by vendor over time, the concentration of certificates on a few libraries
-and vendors, the frequency of re-certification, migration between library families,
-and, for FIPS, the state of the transition from FIPS~140-2 to 140-3.
-
-\paragraph{Workflow quality (RQ3).} RQ3 is assessed by the extraction quality from
-Section~\ref{sec:ai}, and by whether the complete analysis can be regenerated from
-the pinned snapshot using the published notebooks.
+\paragraph{Business and supply-chain indicators (RQ1).} These comprise library
+adoption by vendor over time, the concentration of certificates on a few vendors,
+the co-occurrence of libraries in one certificate, and, for FIPS, the state of the
+transition from FIPS~140-2 to 140-3.
 
 \section{Analysis and visualization}
 \label{sec:tooling}
 
-The analysis is implemented in Python with \texttt{pandas}, and is
-visualized with \texttt{matplotlib} and \texttt{seaborn}. Dependencies are
-modeled as a bipartite graph of vendors and libraries using \texttt{networkx}, and
-interactive views are built with \texttt{plotly}. The outputs are relationship
-graphs, temporal lifecycle timelines, and summary tables.
+The analysis is implemented in Python with \texttt{pandas} on top of the sec-certs
+dataset objects, and is visualized with \texttt{matplotlib} and
+\texttt{seaborn}. Figures are drawn at their printed size, so that their fonts
+match the text. A graph of vendors and libraries is planned.
 
 \section{Reproducibility}
 \label{sec:reproducibility}
 
-The toolkit consists of Jupyter notebooks and processing scripts that run from a
-pinned dataset snapshot with pinned dependencies. Each table and figure in
-Chapter~\ref{ch:results} is generated by a notebook, so a reader can trace any
-reported number to its source documents. Appendix~\ref{app:supplementary} describes
-how to run it.
+The toolkit consists of Jupyter notebooks and helper modules that run in a Docker
+image with JupyterLab and sec-certs. A script downloads the snapshot once, and
+each notebook then regenerates its tables and figures from the local copy:
+\texttt{combined\_cc\_fips} for the library mentions,
+\texttt{openssl\_api\_detection} for the API search, and
+\texttt{country\_algorithm\_analysis} for the algorithms by country. Each table and
+figure in Chapter~\ref{ch:results} is generated by one of these notebooks.
+Appendix~\ref{app:supplementary} describes how to run them.
+
+{The Docker image installs sec-certs from its main branch, so a rebuild may get a
+newer version. Pin it to the version recorded above before submission.}
